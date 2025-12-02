@@ -31,6 +31,15 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="users"
+        options={{
+          title: "Users",
+          tabBarIcon: ({ color }) => (
+            <MaterialIcons size={28} name="people" color={color} />
+          ),
+        }}
+      />
       {/* <!-- Add more tabs here --> */}
     </Tabs>
   );
