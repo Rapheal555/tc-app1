@@ -1,6 +1,7 @@
 import Styles from "@/constants/appStyles";
+import axiosInstance from "@/services/axiosInstance";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function Users() {
@@ -9,21 +10,33 @@ export default function Users() {
   const [error, setError] = useState();
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await fetch("https://randomuser.me/api/?results=500");
-        if (!response.ok) {
-          throw new Error("api request failed");
-        }
-        const data = await response.json();
-        setUsers(data.results);
-      } catch (err: any) {
-        setError(err);
-      } finally {
+    // const fetchUsers = async () => {
+    //   try {
+    //     const response = await fetch("https://randomuser.me/api/?results=50");
+    //     if (!response.ok) {
+    //       throw new Error("api request failed");
+    //     }
+    //     const data = await response.json();
+    //     setUsers(data.results);
+    //   } catch (err: any) {
+    //     setError(err);
+    //   } finally { 
+    //     setLoading(false);
+    //   }
+    // };
+    // fetchUsers();
+ 
+    axiosInstance
+      .get("/?results=100")
+      .then((response) => {
+        setUsers(response.data.results);
         setLoading(false);
-      }
-    };
-    fetchUsers();
+      })
+      .catch((error) => {
+        setError(error);
+        setLoading(false);
+      });
+    
   }, []);
 
   if (loading) {
@@ -45,6 +58,7 @@ export default function Users() {
                 {" "}
                 Name: {user.name.first} {user.name.last}
               </Text>
+              <Image source={{ uri: user.picture.large }} width={50} height={50} />
             </View>
           ))}
         </View>
