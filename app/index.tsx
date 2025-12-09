@@ -1,4 +1,5 @@
 import Styles from "@/constants/appStyles";
+import axiosInstance from "@/services/axiosInstance";
 import { useLoginStore } from "@/store/loginStore";
 import { storeData } from "@/store/storage/dataStorage";
 import { useUserStore } from "@/store/userStore";
@@ -35,6 +36,19 @@ export default function Index() {
       name,
       email,
     ]);
+
+    ////////////////////////////////
+    axiosInstance
+      .post("/login", {
+        name: name,
+        email: email,
+      })
+      .then((response) => {
+        console.log("Login response:", response.data);
+      })
+      .catch((error) => {
+        console.error("Login error:", error);
+      });
 
     login();
   };

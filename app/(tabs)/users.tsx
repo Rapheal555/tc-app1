@@ -1,7 +1,7 @@
-import Styles from "@/constants/appStyles";
+import styles from "@/constants/appStyles";
 import axiosInstance from "@/services/axiosInstance";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function Users() {
@@ -10,22 +10,6 @@ export default function Users() {
   const [error, setError] = useState();
 
   useEffect(() => {
-    // const fetchUsers = async () => {
-    //   try {
-    //     const response = await fetch("https://randomuser.me/api/?results=50");
-    //     if (!response.ok) {
-    //       throw new Error("api request failed");
-    //     }
-    //     const data = await response.json();
-    //     setUsers(data.results);
-    //   } catch (err: any) {
-    //     setError(err);
-    //   } finally { 
-    //     setLoading(false);
-    //   }
-    // };
-    // fetchUsers();
- 
     axiosInstance
       .get("/?results=100")
       .then((response) => {
@@ -36,8 +20,36 @@ export default function Users() {
         setError(error);
         setLoading(false);
       });
-    
   }, []);
+
+  const renderItem = ({ item }: any) => (
+    <View
+      style={{
+        padding: 10,
+        borderColor: "red",
+        borderWidth: 1,
+        borderRadius: 15,
+        margin: 10,
+      }}
+    >
+      <View
+        style={{
+          width: 70,
+          height: 70,
+          backgroundColor: "blue",
+          borderRadius: 50,
+        }}
+      ></View>
+      <View style={styles.view}>
+        <Text style={{ fontWeight: "bold" }}>Name:</Text>
+        <Text>{item.name.first}</Text>
+      </View>
+      <View style={styles.view}>
+        <Text style={{ fontWeight: "bold" }}>age:</Text>
+        <Text>{item.dob.age}</Text>
+      </View>
+    </View>
+  );
 
   if (loading) {
     return <ActivityIndicator size="large" color="#0000ff" />;
@@ -49,20 +61,11 @@ export default function Users() {
 
   return (
     <SafeAreaProvider>
-      <ScrollView style={Styles.container}>
-        <View>
-          {users.map((user: any, index: number) => (
-            <View style={Styles.view} key={user.login.uuid}>
-              <Text>{index + 1}. </Text>
-              <Text>
-                {" "}
-                Name: {user.name.first} {user.name.last}
-              </Text>
-              <Image source={{ uri: user.picture.large }} width={50} height={50} />
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      <FlatList
+        data={users}
+        renderItem={renderItem}
+        keyExtractor={(item: any) => item.login.uuid}
+      />
     </SafeAreaProvider>
   );
 }
